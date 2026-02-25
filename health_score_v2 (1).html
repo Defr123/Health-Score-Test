@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medspa Health Score Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f13;
+    --surface: #16181f;
+    --surface2: #1d2029;
+    --surface3: #222533;
+    --border: #2a2d38;
+    --text: #e8eaf0;
+    --text-muted: #7a7f94;
+    --accent: #c8f060;
+    --red: #ff5c5c;
+    --orange: #ff9a3c;
+    --yellow: #ffd166;
+    --green: #c8f060;
+    --teal: #4ecdc4;
+    --purple: #a78bfa;
+    --blue: #60a5fa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ─── TOP NAV ─── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 36px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(14,15,19,0.95);
+    backdrop-filter: blur(12px);
+    z-index: 50;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--text);
+  }
+
+  .logo span { color: var(--accent); font-style: italic; }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+  }
+
+  .tab {
+    padding: 7px 18px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-muted);
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active { background: var(--surface3); color: var(--text); }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .dot-live {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ─── PAGE WRAPPER ─── */
+  .page { display: none; padding: 32px 36px; }
+  .page.active { display: block; }
+
+  /* ─── OVERVIEW PAGE ─── */
+  .page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    font-weight: 400;
+  }
+
+  .page-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+
+  .stat-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--text-muted);
+  }
+
+  .grid-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .dist-bars { display: flex; gap: 3px; align-items: flex-end; height: 56px; }
+
+  .dist-bar-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .dist-bar {
+    width: 100%;
+    border-radius: 2px 2px 0 0;
+    min-height: 3px;
+  }
+
+  .dist-bar-label { font-family: 'DM Mono', monospace; font-size: 8px; color: var(--text-muted); }
+
+  .esc-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .esc-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  .esc-label { flex: 1; font-size: 12px; color: var(--text-muted); }
+
+  .esc-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    width: 20px;
+    text-align: right;
+  }
+
+  .esc-track {
+    width: 60px;
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .esc-fill { height: 100%; border-radius: 3px; }
+
+  /* Main bar chart */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .bar-chart { display: flex; flex-direction: column; gap: 6px; }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+
+  .bar-row:hover .bar-fill { filter: brightness(1.15); }
+  .bar-row:hover .bar-name { color: var(--text); }
+
+  .bar-name {
+    width: 200px;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+    transition: color 0.15s;
+  }
+
+  .seg-badge {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 20px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+    width: 56px;
+    text-align: center;
+  }
+
+  .seg-enterprise { background: rgba(167,139,250,0.15); color: var(--purple); }
+  .seg-gold { background: rgba(255,209,102,0.15); color: var(--yellow); }
+
+  .bar-track {
+    flex: 1;
+    height: 20px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.8s cubic-bezier(0.16,1,0.3,1); }
+
+  .esc-badge {
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 500;
+    flex-shrink: 0;
+    width: 76px;
+    text-align: center;
+  }
+
+  .esc-churn { background: rgba(255,92,92,0.15); color: var(--red); }
+  .esc-multi { background: rgba(255,154,60,0.15); color: var(--orange); }
+  .esc-one { background: rgba(255,209,102,0.12); color: var(--yellow); }
+  .esc-none { background: rgba(200,240,96,0.08); color: var(--text-muted); }
+
+  .bar-score {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    width: 28px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .view-btn {
+    width: 22px; height: 22px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .view-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .scroll-area { max-height: 480px; overflow-y: auto; padding-right: 4px; }
+  .scroll-area::-webkit-scrollbar { width: 4px; }
+  .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .scroll-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .filters {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .pill {
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .pill:hover { border-color: var(--accent); color: var(--text); }
+  .pill.active { background: var(--accent); border-color: var(--accent); color: #0e0f13; font-weight: 600; }
+
+  .risk-item {
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border-left: 3px solid transparent;
+  }
+
+  .risk-high { border-color: var(--red); }
+  .risk-med { border-color: var(--orange); }
+  .risk-low { border-color: var(--yellow); }
+
+  .risk-name { font-size: 12px; font-weight: 500; margin-bottom: 3px; }
+  .risk-detail { font-size: 11px; color: var(--text-muted); }
+
+  .observation {
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+
+  /* ─── BREAKDOWN PAGE ─── */
+  .breakdown-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 80px);
+  }
+
+  .medspa-list-sidebar {
+    border-right: 1px solid var(--border);
+    padding: 0 0 32px;
+    position: sticky;
+    top: 65px;
+    height: calc(100vh - 65px);
+    overflow-y: auto;
+  }
+
+  .medspa-list-sidebar::-webkit-scrollbar { width: 3px; }
+  .medspa-list-sidebar::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .sidebar-search {
+    padding: 16px 16px 12px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 2;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-search input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .sidebar-search input:focus { border-color: var(--accent); }
+  .sidebar-search input::placeholder { color: var(--text-muted); }
+
+  .sidebar-group-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--text-muted);
+    padding: 14px 16px 6px;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    cursor: pointer;
+    transition: background 0.1s;
+    border-left: 2px solid transparent;
+  }
+
+  .sidebar-item:hover { background: var(--surface); }
+  .sidebar-item.active { background: var(--surface); border-left-color: var(--accent); }
+
+  .sidebar-item-name {
+    flex: 1;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.1s;
+  }
+
+  .sidebar-item.active .sidebar-item-name { color: var(--text); }
+  .sidebar-item:hover .sidebar-item-name { color: var(--text); }
+
+  .sidebar-score {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .sidebar-bar {
+    width: 36px;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .sidebar-bar-fill { height: 100%; border-radius: 2px; }
+
+  /* ─── MEDSPA DETAIL ─── */
+  .detail-panel {
+    padding: 28px 32px;
+    overflow-y: auto;
+  }
+
+  .detail-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .detail-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .detail-meta {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .meta-chip {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .score-ring-wrap {
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .score-big {
+    font-family: 'DM Mono', monospace;
+    font-size: 56px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .score-label { font-size: 11px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .score-tier {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-top: 8px;
+    display: inline-block;
+  }
+
+  .tier-healthy { background: rgba(200,240,96,0.12); color: var(--green); }
+  .tier-moderate { background: rgba(255,209,102,0.12); color: var(--yellow); }
+  .tier-risk { background: rgba(255,92,92,0.12); color: var(--red); }
+
+  /* Narrative summary */
+  .narrative-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-muted);
+  }
+
+  .narrative-box strong { color: var(--text); }
+
+  /* Factor sections */
+  .factor-section { margin-bottom: 20px; }
+
+  .factor-section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .factor-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .factors-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .factor-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .factor-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .fc-positive::before { background: var(--green); }
+  .fc-neutral::before { background: var(--border); }
+  .fc-warning::before { background: var(--yellow); }
+  .fc-negative::before { background: var(--red); }
+  .fc-missing::before { background: var(--surface3); }
+
+  .factor-card-name {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .factor-card-value {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .factor-card-impact {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .factor-card-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 5px;
+    line-height: 1.4;
+  }
+
+  .impact-pos { color: var(--green); }
+  .impact-warn { color: var(--yellow); }
+  .impact-neg { color: var(--red); }
+  .impact-neutral { color: var(--text-muted); }
+
+  /* Score waterfall */
+  .waterfall {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+  }
+
+  .waterfall-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .waterfall-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .wf-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    width: 180px;
+    flex-shrink: 0;
+  }
+
+  .wf-bar-wrap {
+    flex: 1;
+    height: 16px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .wf-bar {
+    height: 100%;
+    border-radius: 3px;
+    min-width: 2px;
+  }
+
+  .wf-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: fixed;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s;
+    z-index: 200;
+    max-width: 240px;
+  }
+
+  .tooltip.vis { opacity: 1; }
+
+  .seg-avg-bar {
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .seg-avg-fill { height: 100%; border-radius: 4px; }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 300px;
+    color: var(--text-muted);
+    font-size: 13px;
+    text-align: center;
+    gap: 8px;
+  }
+
+  .empty-state .big { font-size: 32px; }
+</style>
+</head>
+<body>
+
+<!-- ─── TOP NAV ─── -->
+<div class="topbar">
+  <div class="logo">Medspa Health Score <span>V2</span></div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('overview', this)">Overview</button>
+    <button class="tab" onclick="switchTab('breakdown', this)">Medspa Breakdown</button>
+  </div>
+  <div class="topbar-right">
+    <div class="dot-live"></div>
+    <span>Weight testing session · 27 medspas</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- OVERVIEW PAGE -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-overview">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Portfolio Overview</div>
+      <div class="page-subtitle">Aggregated health scores across all tracked medspas</div>
+    </div>
+  </div>
+
+  <!-- Stat row -->
+  <div class="stat-row" id="statRow"></div>
+
+  <!-- Top 3 cards -->
+  <div class="grid-2col">
+    <div class="card">
+      <div class="card-title">Score Distribution</div>
+      <div class="dist-bars" id="distBars"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:5px">
+        <span style="font-size:9px;color:var(--text-muted);font-family:'DM Mono',monospace">0</span>
+        <span style="font-size:9px;color:var(--text-muted);font-family:'DM Mono',monospace">50</span>
+        <span style="font-size:9px;color:var(--text-muted);font-family:'DM Mono',monospace">100</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Escalation Breakdown</div>
+      <div id="escBreakdown"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Segment Averages</div>
+      <div id="segAverages"></div>
+    </div>
+  </div>
+
+  <!-- Filter pills -->
+  <div class="filters">
+    <button class="pill active" onclick="filterView('all',this)">All</button>
+    <button class="pill" onclick="filterView('Enterprise',this)">Enterprise</button>
+    <button class="pill" onclick="filterView('Gold',this)">Gold</button>
+    <button class="pill" onclick="filterView('risk',this)">⚠ At Risk</button>
+  </div>
+
+  <!-- Main chart + side panel -->
+  <div class="main-layout">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <span style="font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--text-muted)">Health Scores</span>
+        <div style="display:flex;gap:12px">
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-muted)">
+            <div style="width:7px;height:7px;border-radius:50%;background:var(--green)"></div>Healthy (70+)
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-muted)">
+            <div style="width:7px;height:7px;border-radius:50%;background:var(--yellow)"></div>Moderate (45–69)
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-muted)">
+            <div style="width:7px;height:7px;border-radius:50%;background:var(--red)"></div>At Risk (&lt;45)
+          </div>
+        </div>
+      </div>
+      <div class="scroll-area">
+        <div class="bar-chart" id="mainBarChart"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-title">Active Escalations</div>
+        <div id="escalationPanel"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Key Observations</div>
+        <div id="observations"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- BREAKDOWN PAGE -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-breakdown">
+  <div class="breakdown-layout">
+
+    <!-- Sidebar -->
+    <div class="medspa-list-sidebar">
+      <div class="sidebar-search">
+        <input type="text" id="sidebarSearch" placeholder="Search medspas…" oninput="filterSidebar(this.value)">
+      </div>
+      <div id="sidebarList"></div>
+    </div>
+
+    <!-- Detail -->
+    <div class="detail-panel" id="detailPanel">
+      <div class="empty-state">
+        <div class="big">←</div>
+        <div>Select a medspa to view detailed breakdown</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════════════════════════
+
+const medspas = [
+  {
+    id: 1380, name: "Paradise Medspa & Wellness", segment: "Enterprise", psm: "Angie Wing",
+    score: 48,
+    npsRaw: null, npsInput: 5,
+    escalation: "one", escalationNote: "Marketing Services – Actioned (Feb 2026)",
+    onboarding: "Neutral", migration: 6, migrationNote: "Personal Issue delay",
+    revenueGrowth: "Increasing", metGoal: true, revGrowthPct: 36.6,
+    fds: "Advanced FDS", payroll: false, bookkeeping: false,
+    mktServices: "Average Spend", mktROI: "Bad ROI", mktCAC: 707.7,
+    supplies: "Less Than Average", suppliesSpend: 77234,
+    md: "External MD", pc: "Other PC",
+    psmVisit: true, psmVisitScore: null,
+    notes: "Strong revenue growth (+36.6% MoM) and PSM visit are positives, but a Bad ROI on marketing (CAC of $707 is very high), a low NPS input of 5 from PSM, and an open marketing escalation are dragging the score. FDS adoption is a bright spot.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS on file — this is the highest-weighted factor." },
+      npsInput: { val: "5 / 10", impact: -4, status: "warning", note: "PSM rates this medspa as a 5 — below average, signaling moderate concern." },
+      escalation: { val: "One Open", impact: -10, status: "warning", note: "Active Marketing Services escalation (Feb 2026, Provider is frustrated)." },
+      onboarding: { val: "Neutral", impact: 1.5, status: "neutral", note: "Onboarding was smooth with no strong positive or negative signal." },
+      migration: { val: "6 / 10 (Personal Issue)", impact: -1, status: "warning", note: "Delay attributed to a personal issue on the provider's side." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "Launched without issues." },
+      pricing: { val: "Low Rate", impact: 5, status: "positive", note: "Provider is on a discounted rate." },
+      moxieSuite: { val: "7 / 10", impact: 7, status: "positive", note: "PSM rates Moxie Suite satisfaction at 7 — solid." },
+      supplies: { val: "Less Than Average Savings", impact: 1.6, status: "neutral", note: "$77K spend with $35K savings (9.4% of revenue). Below average savings rate." },
+      mktServices: { val: "Bad ROI", impact: -5, status: "negative", note: "CAC of $707 is extremely high. Marketing spend is not converting effectively." },
+      fds: { val: "Advanced FDS Agent", impact: 6, status: "positive", note: "Using the most advanced FDS tier — good product adoption." },
+      payroll: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled in Moxie Payroll." },
+      bookkeeping: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled in Moxie Bookkeeping." },
+      revenue: { val: "Increasing (+36.6%)", impact: 8, status: "positive", note: "Strong MoM revenue growth." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Met their revenue goal last month." },
+      psmVisit: { val: "Visited L6M", impact: 3, status: "positive", note: "PSM has visited in the last 6 months." },
+    }
+  },
+  {
+    id: 1445, name: "Known Aesthetics", segment: "Enterprise", psm: "Angie Wing",
+    score: 28,
+    npsRaw: null, npsInput: 2,
+    escalation: "multi", escalationNote: "Churn-risk product escalation (2025, 75% churn probability)",
+    onboarding: "Neutral", migration: 1, migrationNote: "Personal Issue",
+    revenueGrowth: "Decreasing", metGoal: true, revGrowthPct: -20.1,
+    fds: "Not Using FDS", payroll: false, bookkeeping: true,
+    mktServices: "No Spend", mktROI: null, mktCAC: 134.21,
+    supplies: "Less Than Average", suppliesSpend: 48161,
+    md: "In-House MD", pc: "Moxie PC",
+    psmVisit: true, psmVisitScore: null,
+    notes: "One of the most at-risk medspas in the portfolio. A 75% churn probability escalation from 2025 is still on record. PSM rates NPS at only 2, migration experience at 1, and revenue is declining. The medspa is using Moxie PC and bookkeeping which are positives, and the PSM has visited — but the core relationship is fragile.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS — highest-weighted factor missing." },
+      npsInput: { val: "2 / 10", impact: -8, status: "negative", note: "PSM rates provider relationship at 2 — near-minimum, serious concern." },
+      escalation: { val: "Multiple (Churn Risk)", impact: -20, status: "negative", note: "75% churn probability escalation still on record from April 2025." },
+      onboarding: { val: "Neutral", impact: 1.5, status: "neutral", note: "No strong signal from onboarding." },
+      migration: { val: "1 / 10 (Personal Issue)", impact: -9, status: "negative", note: "Extremely poor migration score of 1 — significant friction during migration." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "Launched on time." },
+      pricing: { val: "Low Rate", impact: 5, status: "positive", note: "Provider is on a discounted rate." },
+      moxieSuite: { val: "7 / 10", impact: 7, status: "positive", note: "Moxie Suite satisfaction is decent at 7." },
+      supplies: { val: "Less Than Average Savings", impact: 1.6, status: "neutral", note: "$48K spend, $16K savings (8% of rev). Below average." },
+      mktServices: { val: "No Spend", impact: 0, status: "missing", note: "Not spending on Marketing Services — revenue opportunity gap." },
+      fds: { val: "Not Using FDS", impact: 0, status: "missing", note: "No FDS adoption despite it being available." },
+      payroll: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled in Payroll." },
+      bookkeeping: { val: "Using Bookkeeping", impact: 5, status: "positive", note: "Enrolled in Moxie Bookkeeping — product breadth is a positive." },
+      revenue: { val: "Decreasing (–20%)", impact: -8, status: "negative", note: "Revenue declined MoM — compounding the churn risk signal." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Despite decline, technically met last month's (lower) goal." },
+      psmVisit: { val: "Visited L6M", impact: 3, status: "positive", note: "PSM visit is the main relationship touchpoint keeping this alive." },
+    }
+  },
+  {
+    id: 1501, name: "Genesis Skin Rejuvenation", segment: "Enterprise", psm: "Juliana Herrero",
+    score: 71,
+    npsRaw: null, npsInput: 9,
+    escalation: "none", escalationNote: null,
+    onboarding: "Neutral", migration: 7, migrationNote: null,
+    revenueGrowth: "Increasing", metGoal: true, revGrowthPct: 52.6,
+    fds: "Not Using FDS", payroll: false, bookkeeping: false,
+    mktServices: "Average Spend", mktROI: "Good ROI", mktCAC: 290.13,
+    supplies: "No Savings", suppliesSpend: 0,
+    md: "External MD", pc: "No PC (non-mso)",
+    psmVisit: false, psmVisitScore: null,
+    notes: "Healthy overall — high PSM NPS input (9/10), strong revenue growth of 52.6%, good marketing ROI, and no escalations. The main gaps are lack of self-reported NPS, no FDS/Payroll/Bookkeeping adoption, and no supplies spend — all representing untapped expansion potential.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS on file — a data gap for the highest-weighted factor." },
+      npsInput: { val: "9 / 10", impact: 7.2, status: "positive", note: "PSM rates relationship at 9 — strong sentiment." },
+      escalation: { val: "None", impact: 0, status: "positive", note: "No escalations open or recent." },
+      onboarding: { val: "Neutral", impact: 1.5, status: "neutral", note: "No issues during onboarding." },
+      migration: { val: "7 / 10", impact: 2, status: "positive", note: "Above-average migration score." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "Launched on time." },
+      pricing: { val: "Low Rate", impact: 5, status: "positive", note: "On a discounted rate." },
+      moxieSuite: { val: "7 / 10", impact: 7, status: "positive", note: "Solid Moxie Suite satisfaction." },
+      supplies: { val: "No Spend", impact: 0, status: "missing", note: "No supplies orders recorded — major expansion opportunity." },
+      mktServices: { val: "Good ROI", impact: 3, status: "positive", note: "CAC of $290 with reasonable conversion — solid marketing performance." },
+      fds: { val: "Not Using FDS", impact: 0, status: "missing", note: "FDS not adopted — opportunity to increase product depth." },
+      payroll: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled in Payroll." },
+      bookkeeping: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled in Bookkeeping." },
+      revenue: { val: "Increasing (+52.6%)", impact: 8, status: "positive", note: "Very strong MoM revenue growth." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Met last month's revenue goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "PSM has not visited in the last 6 months." },
+    }
+  },
+  {
+    id: 1592, name: "Genesis Skin – Mesa", segment: "Enterprise", psm: "Juliana Herrero",
+    score: 52,
+    npsRaw: null, npsInput: null,
+    escalation: "none", escalationNote: null,
+    onboarding: "Neutral", migration: null, migrationNote: null,
+    revenueGrowth: "Increasing", metGoal: true, revGrowthPct: 44.1,
+    fds: "Not Using FDS", payroll: false, bookkeeping: false,
+    mktServices: "Average Spend", mktROI: "Bad ROI", mktCAC: 698.11,
+    supplies: "No Savings", suppliesSpend: 0,
+    md: "External MD", pc: "No PC (non-mso)",
+    psmVisit: false, psmVisitScore: null,
+    notes: "Score is mid-range and heavily penalized by missing data — no self-reported NPS, no PSM NPS input, and no migration score on file. Revenue growth is strong at 44%. Marketing CAC is very high ($698) suggesting poor campaign efficiency. No product adoption beyond the core suite.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS — highest-weighted factor missing." },
+      npsInput: { val: "Not on file", impact: 0, status: "missing", note: "PSM has not submitted an NPS input for this location." },
+      escalation: { val: "None", impact: 0, status: "positive", note: "No escalations." },
+      onboarding: { val: "Neutral", impact: 1.5, status: "neutral", note: "No issues during onboarding." },
+      migration: { val: "Not on file", impact: 0, status: "missing", note: "No migration experience score recorded." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "Launched on time." },
+      pricing: { val: "Low Rate", impact: 5, status: "positive", note: "On a discounted rate." },
+      moxieSuite: { val: "Not on file", impact: 0, status: "missing", note: "No Moxie Suite CSAT recorded." },
+      supplies: { val: "No Spend", impact: 0, status: "missing", note: "No supplies orders — expansion opportunity." },
+      mktServices: { val: "Bad ROI", impact: -5, status: "negative", note: "CAC of $698 — very poor marketing efficiency." },
+      fds: { val: "Not Using FDS", impact: 0, status: "missing", note: "No FDS adoption." },
+      payroll: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled in Payroll." },
+      bookkeeping: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled in Bookkeeping." },
+      revenue: { val: "Increasing (+44.1%)", impact: 8, status: "positive", note: "Strong revenue growth trend." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Met last month's goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "No PSM visit recorded." },
+    }
+  },
+  {
+    id: 1642, name: "Enhanced Beauty & Wellness", segment: "Enterprise", psm: "Angela Carter",
+    score: 63,
+    npsRaw: 9, npsInput: 10,
+    escalation: "none", escalationNote: null,
+    onboarding: "Happy", migration: 6.5, migrationNote: null,
+    revenueGrowth: "Increasing", metGoal: true, revGrowthPct: 59.3,
+    fds: "Not Using FDS", payroll: true, bookkeeping: false,
+    mktServices: "Average Spend", mktROI: "Good ROI", mktCAC: 174.48,
+    supplies: "Less Than Average", suppliesSpend: 0,
+    md: "External MD", pc: "No PC (non-mso)",
+    psmVisit: false, psmVisitScore: null,
+    notes: "Strong sentiment signals — self-reported NPS of 9, PSM NPS input of 10, happy onboarding, and excellent revenue growth of 59%. Good marketing ROI with low CAC ($174). Using Payroll. Key gap is no FDS, no bookkeeping, and no supplies spend. Score would be higher with those adoptions plus a PSM visit.",
+    factors: {
+      nps: { val: "9 / 10", impact: 9, status: "positive", note: "Provider self-reported NPS of 9 — strong promoter sentiment." },
+      npsInput: { val: "10 / 10", impact: 8, status: "positive", note: "PSM rates relationship at 10 — maximum score." },
+      escalation: { val: "None", impact: 0, status: "positive", note: "No escalations." },
+      onboarding: { val: "Happy", impact: 3, status: "positive", note: "Provider was happy with onboarding experience." },
+      migration: { val: "6.5 / 10", impact: 1, status: "neutral", note: "Migration experience slightly above average." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "No launch issues." },
+      pricing: { val: "Low Rate", impact: 5, status: "positive", note: "On a discounted rate." },
+      moxieSuite: { val: "7 / 10", impact: 7, status: "positive", note: "Solid Moxie Suite satisfaction." },
+      supplies: { val: "Less Than Average", impact: 1.6, status: "neutral", note: "Minimal supplies spend — the PSM noted savings as 'Less Than Average'." },
+      mktServices: { val: "Good ROI", impact: 3, status: "positive", note: "Excellent CAC of $174 — one of the lowest in the portfolio." },
+      fds: { val: "Not Using FDS", impact: 0, status: "missing", note: "No FDS adoption — clear expansion opportunity." },
+      payroll: { val: "Using Payroll", impact: 3, status: "positive", note: "Enrolled in Payroll — good product breadth." },
+      bookkeeping: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled in Bookkeeping." },
+      revenue: { val: "Increasing (+59.3%)", impact: 8, status: "positive", note: "Very strong MoM revenue growth." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Met last month's revenue goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "No PSM visit — given the strong relationship, a visit could further strengthen retention." },
+    }
+  },
+  {
+    id: 1685, name: "Scottsdale Med Spa", segment: "Enterprise", psm: "Angie Wing",
+    score: 44,
+    npsRaw: null, npsInput: null,
+    escalation: "none", escalationNote: null,
+    onboarding: "Neutral", migration: null, migrationNote: null,
+    revenueGrowth: "Increasing", metGoal: true, revGrowthPct: 23.5,
+    fds: "Not Using FDS", payroll: false, bookkeeping: false,
+    mktServices: "No Spend", mktROI: null, mktCAC: null,
+    supplies: "No Savings", suppliesSpend: 0,
+    md: "External MD", pc: "No PC (non-mso)",
+    psmVisit: false, psmVisitScore: null,
+    notes: "Score sits right at the At Risk threshold. The main issue is a near-total lack of data — no self-reported NPS, no PSM NPS input, no migration score, no Moxie Suite CSAT, no marketing spend, no supplies, no product add-ons. Revenue is growing at 23.5% which is positive. PSM should prioritize data collection for this medspa to get an accurate picture.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS on file." },
+      npsInput: { val: "Not on file", impact: 0, status: "missing", note: "PSM has not submitted an NPS input." },
+      escalation: { val: "None", impact: 0, status: "positive", note: "No escalations." },
+      onboarding: { val: "Neutral", impact: 1.5, status: "neutral", note: "No strong onboarding signal." },
+      migration: { val: "Not on file", impact: 0, status: "missing", note: "No migration score recorded." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "No launch issues." },
+      pricing: { val: "Low Rate", impact: 5, status: "positive", note: "On a discounted rate." },
+      moxieSuite: { val: "Not on file", impact: 0, status: "missing", note: "No CSAT recorded." },
+      supplies: { val: "No Spend", impact: 0, status: "missing", note: "No supplies orders." },
+      mktServices: { val: "No Spend", impact: 0, status: "missing", note: "Not using Marketing Services." },
+      fds: { val: "Not Using FDS", impact: 0, status: "missing", note: "No FDS." },
+      payroll: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      bookkeeping: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      revenue: { val: "Increasing (+23.5%)", impact: 8, status: "positive", note: "Revenue is growing at a solid clip." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Met revenue goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "No PSM visit recorded." },
+    }
+  },
+  {
+    id: 1687, name: "Oro Valley Aesthetics & Wellness", segment: "Enterprise", psm: "Mikyla Race",
+    score: 55,
+    npsRaw: null, npsInput: 7,
+    escalation: "none", escalationNote: "Migration escalation closed Jan 2026 (frustrated provider)",
+    onboarding: "Neutral", migration: 2, migrationNote: "Migration issue — escalated",
+    revenueGrowth: "Flat", metGoal: true, revGrowthPct: 3.7,
+    fds: "Advanced FDS", payroll: false, bookkeeping: false,
+    mktServices: "Average Spend", mktROI: "Great ROI", mktCAC: 256.21,
+    supplies: "No Savings", suppliesSpend: 0,
+    md: "External MD", pc: "No PC (non-mso)",
+    psmVisit: false, psmVisitScore: null,
+    notes: "Mixed picture. Advanced FDS, decent NPS input (7), and great marketing ROI are positives. However, migration was rocky (score of 2, escalation filed), revenue is flat, no supplies, and no PSM visit. The closed escalation flags a provider who was frustrated — worth monitoring to ensure the relationship fully recovered.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS." },
+      npsInput: { val: "7 / 10", impact: 5.6, status: "neutral", note: "PSM rates at 7 — average, no strong signal." },
+      escalation: { val: "None (recent close)", impact: -5, status: "warning", note: "Migration escalation closed Jan 2026. Provider was frustrated — relationship may still be recovering." },
+      onboarding: { val: "Neutral", impact: 1.5, status: "neutral", note: "No onboarding issues." },
+      migration: { val: "2 / 10 (Escalated)", impact: -8, status: "negative", note: "Very poor migration score — escalation was filed as a result." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "Launched on time." },
+      pricing: { val: "Low Rate", impact: 5, status: "positive", note: "On a discounted rate." },
+      moxieSuite: { val: "8 / 10", impact: 8, status: "positive", note: "Above-average Moxie Suite satisfaction." },
+      supplies: { val: "No Spend", impact: 0, status: "missing", note: "No supplies orders." },
+      mktServices: { val: "Great ROI", impact: 5, status: "positive", note: "CAC of $256 with strong appointment conversion (8%)." },
+      fds: { val: "Advanced FDS Agent", impact: 6, status: "positive", note: "Fully utilizing advanced FDS tier." },
+      payroll: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      bookkeeping: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      revenue: { val: "Flat (+3.7%)", impact: 0, status: "neutral", note: "Revenue essentially flat month-over-month." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Met revenue goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "No PSM visit — especially important to schedule given the recent escalation." },
+    }
+  },
+  {
+    id: 1702, name: "Timeless Reflection MedSpa", segment: "Enterprise", psm: "Angie Wing",
+    score: 66,
+    npsRaw: null, npsInput: 7,
+    escalation: "none", escalationNote: null,
+    onboarding: "Neutral", migration: 3, migrationNote: "Data Migration",
+    revenueGrowth: "Flat", metGoal: true, revGrowthPct: 5.9,
+    fds: "Advanced FDS", payroll: true, bookkeeping: true,
+    mktServices: "Average Spend", mktROI: "Great ROI", mktCAC: 52.83,
+    supplies: "No Savings", suppliesSpend: 0,
+    md: "External MD", pc: "Non-Moxie PC",
+    psmVisit: false, psmVisitScore: null,
+    notes: "Highest product breadth in the Enterprise segment — using Payroll, Bookkeeping, and Advanced FDS. Marketing ROI is exceptional (CAC of just $53). Revenue is flat, migration score was low (data migration issue), and no self-reported NPS. Strong adoption profile that should produce higher scores once data gaps are filled.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS." },
+      npsInput: { val: "7 / 10", impact: 5.6, status: "neutral", note: "PSM rates at 7 — average." },
+      escalation: { val: "None", impact: 0, status: "positive", note: "No escalations." },
+      onboarding: { val: "Neutral", impact: 1.5, status: "neutral", note: "No onboarding issues." },
+      migration: { val: "3 / 10 (Data Migration)", impact: -6, status: "negative", note: "Data migration caused significant friction (score of 3)." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "Launched on time." },
+      pricing: { val: "Low Rate", impact: 5, status: "positive", note: "On a discounted rate." },
+      moxieSuite: { val: "8 / 10", impact: 8, status: "positive", note: "High Moxie Suite satisfaction." },
+      supplies: { val: "No Spend", impact: 0, status: "missing", note: "No supplies orders." },
+      mktServices: { val: "Great ROI – $53 CAC", impact: 5, status: "positive", note: "Best-in-class CAC of $53 — extremely efficient marketing." },
+      fds: { val: "Advanced FDS Agent", impact: 6, status: "positive", note: "Fully utilizing advanced FDS tier." },
+      payroll: { val: "Using Payroll", impact: 3, status: "positive", note: "Enrolled in Payroll." },
+      bookkeeping: { val: "Using Bookkeeping", impact: 5, status: "positive", note: "Enrolled in Bookkeeping — broad product adoption." },
+      revenue: { val: "Flat (+5.9%)", impact: 0, status: "neutral", note: "Revenue nearly flat MoM." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Met revenue goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "No PSM visit recorded." },
+    }
+  },
+  {
+    id: 1713, name: "The Vanity Bar", segment: "Enterprise", psm: "Juliana Herrero",
+    score: 58,
+    npsRaw: null, npsInput: 9,
+    escalation: "none", escalationNote: null,
+    onboarding: "Neutral", migration: null, migrationNote: "Data Migration delay (191 days)",
+    revenueGrowth: "Decreasing", metGoal: true, revGrowthPct: -41.1,
+    fds: "Not Using FDS", payroll: false, bookkeeping: false,
+    mktServices: "No Spend", mktROI: null, mktCAC: null,
+    supplies: "No Savings", suppliesSpend: 0,
+    md: "External MD", pc: "Non-Moxie PC",
+    psmVisit: false, psmVisitScore: null,
+    notes: "High PSM NPS input (9) is the anchor here, but the underlying fundamentals are concerning — revenue declined 41% MoM, extremely long onboarding (191 days), no FDS/Payroll/Bookkeeping, no marketing or supplies spend. The relationship is strong on the surface but very little product adoption to build stickiness. Revenue trajectory needs close monitoring.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS." },
+      npsInput: { val: "9 / 10", impact: 7.2, status: "positive", note: "Strong PSM relationship score." },
+      escalation: { val: "None", impact: 0, status: "positive", note: "No escalations." },
+      onboarding: { val: "Neutral", impact: 1.5, status: "neutral", note: "No notable onboarding issues." },
+      migration: { val: "Data Migration (191 days)", impact: -10, status: "negative", note: "Extremely long onboarding of 191 days due to data migration complexity." },
+      launch: { val: "Had Delay – L3M Launch", impact: -10, status: "negative", note: "Launch delay in the last 3 months — this is heavily weighted." },
+      pricing: { val: "Low Rate", impact: 5, status: "positive", note: "On a discounted rate." },
+      moxieSuite: { val: "7 / 10", impact: 7, status: "positive", note: "Solid Moxie Suite satisfaction." },
+      supplies: { val: "No Spend", impact: 0, status: "missing", note: "No supplies orders." },
+      mktServices: { val: "No Spend", impact: 0, status: "missing", note: "Not using Marketing Services." },
+      fds: { val: "Not Using FDS", impact: 0, status: "missing", note: "No FDS adoption." },
+      payroll: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      bookkeeping: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      revenue: { val: "Decreasing (–41.1%)", impact: -8, status: "negative", note: "Sharp revenue decline. Possibly seasonal but needs investigation." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Despite decline, met revenue goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "No PSM visit." },
+    }
+  },
+  {
+    id: 1794, name: "Reverse Aesthetics Medspa", segment: "Enterprise", psm: "Juliana Herrero",
+    score: 55,
+    npsRaw: null, npsInput: 9,
+    escalation: "none", escalationNote: "Two escalations closed: Migration + Marketing (Dec 2025 / Jan 2026)",
+    onboarding: "Neutral", migration: 3, migrationNote: "Migration escalated",
+    revenueGrowth: "Decreasing", metGoal: false, revGrowthPct: -9.9,
+    fds: "Not Using FDS", payroll: false, bookkeeping: false,
+    mktServices: "No Spend", mktROI: null, mktCAC: null,
+    supplies: "No Savings", suppliesSpend: 0,
+    md: "In-House MD", pc: "Non-Moxie PC",
+    psmVisit: false, psmVisitScore: null,
+    notes: "PSM rates this as a 9 which is a strong vote of confidence, but recent history tells a more complicated story — two escalations were filed and resolved within the past 3 months (migration and marketing), revenue is declining, and the medspa did not meet its goal last month. Uses Moxie MD which is a positive. The relationship appears recovered but the business trajectory needs attention.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS." },
+      npsInput: { val: "9 / 10", impact: 7.2, status: "positive", note: "PSM highly rates this relationship despite recent escalations." },
+      escalation: { val: "None (2 closed recently)", impact: -5, status: "warning", note: "Two escalations resolved in Dec 2025 and Jan 2026 — both within 6 months." },
+      onboarding: { val: "Neutral", impact: 1.5, status: "neutral", note: "No onboarding issues." },
+      migration: { val: "3 / 10 (Escalated)", impact: -6, status: "negative", note: "Migration was escalated — difficult experience for the provider." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "Launched on time." },
+      pricing: { val: "Low Rate", impact: 5, status: "positive", note: "On a discounted rate." },
+      moxieSuite: { val: "7 / 10", impact: 7, status: "positive", note: "Solid Moxie Suite satisfaction." },
+      supplies: { val: "No Spend", impact: 0, status: "missing", note: "No supplies orders." },
+      mktServices: { val: "No Spend", impact: 0, status: "missing", note: "Not using Marketing Services — despite having a marketing escalation filed recently." },
+      fds: { val: "Not Using FDS", impact: 0, status: "missing", note: "No FDS." },
+      payroll: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      bookkeeping: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      revenue: { val: "Decreasing (–9.9%)", impact: -8, status: "negative", note: "Revenue declining MoM." },
+      metGoal: { val: "Did Not Meet Goal", impact: -10, status: "negative", note: "Failed to meet last month's revenue goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "No PSM visit — a visit is recommended given the recent escalation history." },
+    }
+  },
+  {
+    id: 1815, name: "IVY Infusions & Med Spa", segment: "Enterprise", psm: "Abby Wiersma",
+    score: 46,
+    npsRaw: null, npsInput: null,
+    escalation: "none", escalationNote: "Migration escalation closed Jan 2026 (calm and collaborative)",
+    onboarding: "Neutral", migration: null, migrationNote: "Migration delayed",
+    revenueGrowth: "Increasing", metGoal: true, revGrowthPct: 463,
+    fds: "Advanced FDS", payroll: false, bookkeeping: false,
+    mktServices: "No Spend", mktROI: null, mktCAC: null,
+    supplies: "No Savings", suppliesSpend: 0,
+    md: "External MD", pc: "Non-Moxie PC",
+    psmVisit: false, psmVisitScore: null,
+    notes: "New medspa with extraordinary early revenue growth (+463% MoM, ramping up from near zero). Uses Advanced FDS. Missing most data points — no NPS, no PSM NPS, no migration score. The migration escalation was resolved collaboratively. Score will improve substantially as data populates. Watch trajectory closely as a potential high-performer.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS — very early stage." },
+      npsInput: { val: "Not on file", impact: 0, status: "missing", note: "No PSM NPS input yet." },
+      escalation: { val: "None (migration closed)", impact: -5, status: "warning", note: "Migration escalation resolved Jan 2026 — provider was calm and collaborative." },
+      onboarding: { val: "Neutral", impact: 1.5, status: "neutral", note: "No onboarding issues." },
+      migration: { val: "Not on file (Delayed)", impact: -5, status: "warning", note: "Migration delay noted. No formal score recorded." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "Launched." },
+      pricing: { val: "Low Rate", impact: 5, status: "positive", note: "On a discounted rate." },
+      moxieSuite: { val: "Not on file", impact: 0, status: "missing", note: "No CSAT." },
+      supplies: { val: "No Spend", impact: 0, status: "missing", note: "No supplies orders." },
+      mktServices: { val: "No Spend", impact: 0, status: "missing", note: "Not using Marketing Services yet." },
+      fds: { val: "Advanced FDS Agent", impact: 6, status: "positive", note: "Using advanced FDS tier from early in lifecycle." },
+      payroll: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      bookkeeping: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      revenue: { val: "Increasing (+463%)", impact: 8, status: "positive", note: "Ramping from near zero — exceptional early growth rate." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Met revenue goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "No PSM visit yet." },
+    }
+  },
+  {
+    id: 1840, name: "Sedalia Aesthetics", segment: "Enterprise", psm: "Angela Carter",
+    score: 47,
+    npsRaw: null, npsInput: 8,
+    escalation: "none", escalationNote: null,
+    onboarding: "Neutral", migration: null, migrationNote: null,
+    revenueGrowth: "Increasing", metGoal: true, revGrowthPct: 42.3,
+    fds: "Not Using FDS", payroll: false, bookkeeping: true,
+    mktServices: "No Spend", mktROI: null, mktCAC: null,
+    supplies: "No Savings", suppliesSpend: 0,
+    md: "External MD", pc: "No PC (non-mso)",
+    psmVisit: false, psmVisitScore: null,
+    notes: "New medspa ramping well (+42% revenue growth). PSM rates relationship at 8. Uses Bookkeeping. The score is borderline because most factors are simply missing — no NPS, no migration score, no marketing, no supplies. As data fills in and if the positive trajectory continues, this should move comfortably into the Moderate band.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS." },
+      npsInput: { val: "8 / 10", impact: 6.4, status: "positive", note: "PSM rates relationship at 8 — strong." },
+      escalation: { val: "None", impact: 0, status: "positive", note: "No escalations." },
+      onboarding: { val: "Neutral", impact: 1.5, status: "neutral", note: "No onboarding issues." },
+      migration: { val: "Not on file", impact: 0, status: "missing", note: "No migration score." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "Launched on time." },
+      pricing: { val: "Low Rate", impact: 5, status: "positive", note: "On a discounted rate." },
+      moxieSuite: { val: "Not on file", impact: 0, status: "missing", note: "No CSAT." },
+      supplies: { val: "No Spend", impact: 0, status: "missing", note: "No supplies orders." },
+      mktServices: { val: "No Spend", impact: 0, status: "missing", note: "Not using Marketing Services." },
+      fds: { val: "Not Using FDS", impact: 0, status: "missing", note: "No FDS." },
+      payroll: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      bookkeeping: { val: "Using Bookkeeping", impact: 5, status: "positive", note: "Enrolled in Bookkeeping." },
+      revenue: { val: "Increasing (+42.3%)", impact: 8, status: "positive", note: "Strong early growth trajectory." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Met revenue goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "No PSM visit." },
+    }
+  },
+  {
+    id: 1951, name: "Aesthetics by Anita Elliot", segment: "Enterprise", psm: null,
+    score: 12,
+    npsRaw: null, npsInput: null,
+    escalation: "churn", escalationNote: "Open Churn Risk – Unrealistic Expectations (Jan 2026, 50% churn prob)",
+    onboarding: "Neutral", migration: null, migrationNote: "Legal/Compliance",
+    revenueGrowth: "Flat", metGoal: true, revGrowthPct: 0,
+    fds: "Not Using FDS", payroll: false, bookkeeping: false,
+    mktServices: "No Spend", mktROI: null, mktCAC: null,
+    supplies: "No Savings", suppliesSpend: 0,
+    md: "External MD", pc: "Moxie Managed PC",
+    psmVisit: false, psmVisitScore: null,
+    notes: "Highest-risk medspa in the portfolio. An open churn-risk escalation (50% churn probability, Jan 2026) citing unrealistic expectations. Onboarding was delayed due to legal/compliance issues. No self-reported NPS, no PSM NPS, no revenue growth, no product adoption beyond Moxie Managed PC. Urgent intervention required.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS." },
+      npsInput: { val: "Not on file", impact: 0, status: "missing", note: "No PSM NPS input." },
+      escalation: { val: "Open Churn Risk", impact: -20, status: "negative", note: "Open escalation filed Jan 2026. 50% churn probability. Provider is upset and actively escalated." },
+      onboarding: { val: "Neutral", impact: 1.5, status: "neutral", note: "No strong onboarding signal." },
+      migration: { val: "Legal/Compliance Delay", impact: -10, status: "negative", note: "Onboarding delayed due to legal/compliance issues — a significant friction source." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "Eventually launched." },
+      pricing: { val: "Low Rate", impact: 5, status: "positive", note: "On a discounted rate." },
+      moxieSuite: { val: "Not on file", impact: 0, status: "missing", note: "No CSAT." },
+      supplies: { val: "No Spend", impact: 0, status: "missing", note: "No supplies." },
+      mktServices: { val: "No Spend", impact: 0, status: "missing", note: "Not using Marketing Services." },
+      fds: { val: "Not Using FDS", impact: 0, status: "missing", note: "No FDS." },
+      payroll: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      bookkeeping: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      revenue: { val: "Flat", impact: 0, status: "neutral", note: "Revenue flat — no growth." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Technically met last month's goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "No PSM visit — urgent priority given open churn escalation." },
+    }
+  },
+  // ─── GOLD ───
+  {
+    id: 187, name: "Revival Aesthetics", segment: "Gold", psm: "ST",
+    score: 88,
+    npsRaw: null, npsInput: 10,
+    escalation: "none", escalationNote: null,
+    onboarding: "Happy", migration: null, migrationNote: null,
+    revenueGrowth: "Increasing", metGoal: true, revGrowthPct: 15,
+    fds: null, payroll: false, bookkeeping: false,
+    mktServices: "High Spend", mktROI: "Great ROI", mktCAC: null,
+    supplies: "More Than Average", suppliesSpend: 15701,
+    md: "External MD", pc: "Other PC",
+    psmVisit: false, psmVisitScore: null,
+    notes: "One of the top-scoring medspas in the portfolio. PSM rates relationship at 10, happy onboarding, strong revenue, high marketing spend with great ROI, and above-average supplies savings. The only gaps are no self-reported NPS and FDS not adopted.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS." },
+      npsInput: { val: "10 / 10", impact: 8, status: "positive", note: "Perfect PSM NPS score." },
+      escalation: { val: "None", impact: 0, status: "positive", note: "No escalations." },
+      onboarding: { val: "Happy", impact: 3, status: "positive", note: "Provider was happy with onboarding." },
+      migration: { val: "Not on file", impact: 0, status: "missing", note: "No migration score." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "Launched on time." },
+      pricing: { val: "Standard Rate", impact: 0, status: "neutral", note: "On standard pricing." },
+      moxieSuite: { val: "9 / 10", impact: 9, status: "positive", note: "Near-perfect Moxie Suite satisfaction." },
+      supplies: { val: "More Than Average", impact: 8, status: "positive", note: "$16K savings — more than average for the portfolio." },
+      mktServices: { val: "Great ROI – High Spend", impact: 5, status: "positive", note: "High marketing spend with great ROI." },
+      fds: { val: "Not on file", impact: 0, status: "missing", note: "FDS status unknown." },
+      payroll: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      bookkeeping: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      revenue: { val: "Increasing", impact: 8, status: "positive", note: "Revenue growing." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Met revenue goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "No PSM visit." },
+    }
+  },
+  {
+    id: 590, name: "Glow Medical Aesthetics", segment: "Gold", psm: "Wing",
+    score: 85,
+    npsRaw: null, npsInput: 10,
+    escalation: "none", escalationNote: null,
+    onboarding: "Happy", migration: null, migrationNote: null,
+    revenueGrowth: "Increasing", metGoal: true, revGrowthPct: 20,
+    fds: "Advanced FDS", payroll: false, bookkeeping: true,
+    mktServices: "High Spend", mktROI: "Great ROI", mktCAC: null,
+    supplies: "More Than Average", suppliesSpend: 20247,
+    md: "External MD", pc: "Other PC",
+    psmVisit: false, psmVisitScore: null,
+    notes: "Top-tier medspa. PSM NPS of 10, Advanced FDS, Bookkeeping, great marketing ROI, above-average supplies savings, happy onboarding, and growing revenue. The only meaningful gap is no self-reported NPS from the provider.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS." },
+      npsInput: { val: "10 / 10", impact: 8, status: "positive", note: "Perfect PSM relationship score." },
+      escalation: { val: "None", impact: 0, status: "positive", note: "No escalations." },
+      onboarding: { val: "Happy", impact: 3, status: "positive", note: "Happy onboarding experience." },
+      migration: { val: "Not on file", impact: 0, status: "missing", note: "No migration score." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "Launched on time." },
+      pricing: { val: "Standard Rate", impact: 0, status: "neutral", note: "Standard pricing." },
+      moxieSuite: { val: "8 / 10", impact: 8, status: "positive", note: "High Moxie Suite satisfaction." },
+      supplies: { val: "More Than Average", impact: 8, status: "positive", note: "$36K savings — more than average." },
+      mktServices: { val: "Great ROI – High Spend", impact: 5, status: "positive", note: "Strong marketing performance." },
+      fds: { val: "Advanced FDS Agent", impact: 6, status: "positive", note: "Advanced FDS adopted." },
+      payroll: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      bookkeeping: { val: "Using Bookkeeping", impact: 5, status: "positive", note: "Enrolled in Bookkeeping." },
+      revenue: { val: "Increasing", impact: 8, status: "positive", note: "Revenue growing." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Met revenue goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "No PSM visit." },
+    }
+  },
+  {
+    id: 1408, name: "Asheville Beauty Company", segment: "Gold", psm: "HH",
+    score: 36,
+    npsRaw: null, npsInput: 2,
+    escalation: "none", escalationNote: null,
+    onboarding: "Unhappy", migration: null, migrationNote: null,
+    revenueGrowth: "Decreasing", metGoal: false, revGrowthPct: -15,
+    fds: null, payroll: false, bookkeeping: false,
+    mktServices: "Low Spend", mktROI: "Flagging ROI", mktCAC: null,
+    supplies: "Less Than Average", suppliesSpend: 118030,
+    md: "External MD", pc: "Other PC",
+    psmVisit: false, psmVisitScore: null,
+    notes: "The lowest-scoring Gold medspa and a concerning outlier for the segment. PSM NPS input of 2, unhappy onboarding, declining revenue, did not meet its goal, and flagging marketing ROI. High supplies spend ($118K) but below-average savings. Needs urgent attention and a clear recovery plan from the PSM.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS." },
+      npsInput: { val: "2 / 10", impact: -8, status: "negative", note: "PSM rates at 2 — near-minimum, serious relationship concern." },
+      escalation: { val: "None", impact: 0, status: "positive", note: "No formal escalation on file — but the PSM NPS suggests it may warrant one." },
+      onboarding: { val: "Unhappy", impact: 0, status: "negative", note: "Provider was unhappy with their onboarding experience." },
+      migration: { val: "Not on file", impact: 0, status: "missing", note: "No migration score." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "Launched on time." },
+      pricing: { val: "Standard Rate", impact: 0, status: "neutral", note: "On standard pricing." },
+      moxieSuite: { val: "8 / 10", impact: 8, status: "positive", note: "Surprisingly high Moxie Suite satisfaction given other low scores." },
+      supplies: { val: "Less Than Average Savings", impact: 1.6, status: "neutral", note: "$118K spend with $43K savings (9.5% of revenue) — below average efficiency." },
+      mktServices: { val: "Flagging ROI", impact: -5, status: "negative", note: "Marketing spend with below-threshold ROI." },
+      fds: { val: "Not on file", impact: 0, status: "missing", note: "FDS status unknown." },
+      payroll: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      bookkeeping: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      revenue: { val: "Decreasing", impact: -8, status: "negative", note: "Revenue declining." },
+      metGoal: { val: "Did Not Meet Goal", impact: -10, status: "negative", note: "Failed to meet last month's revenue goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "No PSM visit — urgent given the low NPS input." },
+    }
+  },
+  {
+    id: 1264, name: "Forever 22", segment: "Gold", psm: "Wing",
+    score: 79,
+    npsRaw: null, npsInput: 8,
+    escalation: "none", escalationNote: null,
+    onboarding: "Happy", migration: null, migrationNote: null,
+    revenueGrowth: "Increasing", metGoal: true, revGrowthPct: 10,
+    fds: "Starter FDS", payroll: false, bookkeeping: true,
+    mktServices: "Average Spend", mktROI: "Good ROI", mktCAC: null,
+    supplies: "Less Than Average", suppliesSpend: 65515,
+    md: "External MD", pc: "Other PC",
+    psmVisit: false, psmVisitScore: null,
+    notes: "Healthy medspa with broad product adoption — Starter FDS and Bookkeeping, solid marketing ROI, happy onboarding, growing revenue, and a PSM NPS of 8. Moving to Advanced FDS and adding Payroll would push the score into the top tier.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS." },
+      npsInput: { val: "8 / 10", impact: 6.4, status: "positive", note: "Strong PSM relationship score." },
+      escalation: { val: "None", impact: 0, status: "positive", note: "No escalations." },
+      onboarding: { val: "Happy", impact: 3, status: "positive", note: "Happy onboarding experience." },
+      migration: { val: "Not on file", impact: 0, status: "missing", note: "No migration score." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "Launched on time." },
+      pricing: { val: "Standard Rate", impact: 0, status: "neutral", note: "Standard pricing." },
+      moxieSuite: { val: "9 / 10", impact: 9, status: "positive", note: "Near-perfect Moxie Suite satisfaction." },
+      supplies: { val: "Less Than Average", impact: 1.6, status: "neutral", note: "$65K spend, $27K savings — below average savings rate." },
+      mktServices: { val: "Good ROI", impact: 3, status: "positive", note: "Marketing performing at or above threshold ROI." },
+      fds: { val: "Starter FDS Agent", impact: 3, status: "positive", note: "Using FDS — opportunity to upgrade to Advanced." },
+      payroll: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled — expansion opportunity." },
+      bookkeeping: { val: "Using Bookkeeping", impact: 5, status: "positive", note: "Enrolled in Bookkeeping." },
+      revenue: { val: "Increasing", impact: 8, status: "positive", note: "Revenue growing." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Met revenue goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "No PSM visit." },
+    }
+  },
+  {
+    id: 220, name: "The Caring Method", segment: "Gold", psm: "HH",
+    score: 49,
+    npsRaw: null, npsInput: 6,
+    escalation: "none", escalationNote: null,
+    onboarding: "Neutral", migration: null, migrationNote: null,
+    revenueGrowth: "Flat", metGoal: true, revGrowthPct: 0,
+    fds: null, payroll: false, bookkeeping: false,
+    mktServices: "Average Spend", mktROI: null, mktCAC: null,
+    supplies: "Less Than Average", suppliesSpend: 32895,
+    md: "External MD", pc: "No PC (non-mso)",
+    psmVisit: false, psmVisitScore: null,
+    notes: "Below-average Gold medspa. PSM NPS input of 6 is mediocre, revenue is flat, no product add-ons beyond core. Payroll score from PSM was notably low (2/10). Marketing spend but unclear ROI. Needs a plan to improve engagement and add product breadth.",
+    factors: {
+      nps: { val: "Not reported", impact: 0, status: "missing", note: "No self-reported NPS." },
+      npsInput: { val: "6 / 10", impact: 4.8, status: "neutral", note: "Below-average PSM NPS — room for improvement." },
+      escalation: { val: "None", impact: 0, status: "positive", note: "No escalations." },
+      onboarding: { val: "Neutral", impact: 1.5, status: "neutral", note: "No onboarding issues." },
+      migration: { val: "Not on file", impact: 0, status: "missing", note: "No migration score." },
+      launch: { val: "No Delay – Older Launch", impact: 0, status: "neutral", note: "Launched on time." },
+      pricing: { val: "Standard Rate", impact: 0, status: "neutral", note: "Standard pricing." },
+      moxieSuite: { val: "6 / 10", impact: 6, status: "neutral", note: "Below-average Moxie Suite satisfaction (6/10)." },
+      supplies: { val: "Less Than Average", impact: 1.6, status: "neutral", note: "Below-average supplies savings." },
+      mktServices: { val: "Average Spend", impact: 0, status: "neutral", note: "Marketing spend but ROI unclear." },
+      fds: { val: "Not on file", impact: 0, status: "missing", note: "FDS status unknown." },
+      payroll: { val: "Not Using (PSM: 2/10)", impact: 0, status: "warning", note: "PSM rated Payroll at 2/10 — even if they were enrolled, satisfaction would be very low." },
+      bookkeeping: { val: "Not Using", impact: 0, status: "missing", note: "Not enrolled." },
+      revenue: { val: "Flat", impact: 0, status: "neutral", note: "Revenue flat." },
+      metGoal: { val: "Met Goal", impact: 5, status: "positive", note: "Met revenue goal." },
+      psmVisit: { val: "No Visit L6M", impact: 0, status: "neutral", note: "No PSM visit." },
+    }
+  },
+];
+
+medspas.sort((a, b) => b.score - a.score);
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function scoreColor(s) {
+  if (s >= 70) return 'var(--green)';
+  if (s >= 45) return 'var(--yellow)';
+  return 'var(--red)';
+}
+
+function tierLabel(s) {
+  if (s >= 70) return { label: 'Healthy', cls: 'tier-healthy' };
+  if (s >= 45) return { label: 'Moderate', cls: 'tier-moderate' };
+  return { label: 'At Risk', cls: 'tier-risk' };
+}
+
+function escClass(f) {
+  return { churn: 'esc-churn', multi: 'esc-multi', one: 'esc-one', none: 'esc-none' }[f];
+}
+
+function escLabel(f) {
+  return { churn: '⬤ Churn Risk', multi: '⬤ Multiple', one: '⬤ One Open', none: '⬤ Clear' }[f];
+}
+
+function statusIcon(s) {
+  return { positive: '↑', warning: '~', negative: '↓', neutral: '–', missing: '?' }[s] || '–';
+}
+
+function impactStr(v) {
+  if (v === 0) return '±0';
+  return (v > 0 ? '+' : '') + v;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// OVERVIEW TAB
+// ═══════════════════════════════════════════════════════════════════════════════
+
+let currentFilter = 'all';
+
+function getFiltered() {
+  if (currentFilter === 'Enterprise' || currentFilter === 'Gold') return medspas.filter(m => m.segment === currentFilter);
+  if (currentFilter === 'risk') return medspas.filter(m => m.score < 45 || m.escalation === 'churn');
+  return medspas;
+}
+
+function renderOverview() {
+  renderStatRow();
+  renderDist(medspas);
+  renderEscBreakdown(medspas);
+  renderSegAverages(medspas);
+  renderBarChart(medspas);
+  renderEscPanel();
+  renderObservations();
+}
+
+function renderStatRow() {
+  const d = medspas;
+  const avg = Math.round(d.reduce((s,m) => s+m.score,0)/d.length);
+  const healthy = d.filter(m=>m.score>=70).length;
+  const moderate = d.filter(m=>m.score>=45&&m.score<70).length;
+  const atRisk = d.filter(m=>m.score<45).length;
+  const esc = d.filter(m=>m.escalation!=='none').length;
+  document.getElementById('statRow').innerHTML = `
+    <div class="stat-card"><div class="stat-val">${d.length}</div><div class="stat-label">Medspas Tracked</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--text)">${avg}</div><div class="stat-label">Avg Health Score</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--green)">${healthy}</div><div class="stat-label">Healthy (70+)</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--yellow)">${moderate}</div><div class="stat-label">Moderate (45–69)</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--red)">${atRisk}</div><div class="stat-label">At Risk (&lt;45)</div></div>
+  `;
+}
+
+function renderDist(data) {
+  const buckets = Array(10).fill(0);
+  data.forEach(m => { buckets[Math.min(9, Math.floor(m.score/10))]++; });
+  const max = Math.max(...buckets,1);
+  const cols = ['#ff5c5c','#ff5c5c','#ff7a3c','#ff9a3c','#ffc43c','#ffd166','#e8f048','#c8f060','#a8e040','#88c830'];
+  document.getElementById('distBars').innerHTML = buckets.map((c,i)=>`
+    <div class="dist-bar-wrap">
+      <div class="dist-bar" style="background:${cols[i]};height:${(c/max*50)+2}px"></div>
+      <div class="dist-bar-label">${i*10}</div>
+    </div>`).join('');
+}
+
+function renderEscBreakdown(data) {
+  const ct = {churn:0,multi:0,one:0,none:0};
+  data.forEach(m=>ct[m.escalation]++);
+  const total = data.length;
+  const items = [
+    {k:'churn',l:'Churn Risk',c:'var(--red)'},
+    {k:'multi',l:'Multiple Open',c:'var(--orange)'},
+    {k:'one',l:'One Open',c:'var(--yellow)'},
+    {k:'none',l:'No Escalations',c:'var(--green)'},
+  ];
+  document.getElementById('escBreakdown').innerHTML = items.map(({k,l,c})=>`
+    <div class="esc-row">
+      <div class="esc-dot" style="background:${c}"></div>
+      <div class="esc-label">${l}</div>
+      <div class="esc-count" style="color:${c}">${ct[k]}</div>
+      <div class="esc-track"><div class="esc-fill" style="width:${total?ct[k]/total*100:0}%;background:${c}"></div></div>
+    </div>`).join('');
+}
+
+function renderSegAverages(data) {
+  const segs = ['Enterprise','Gold'];
+  document.getElementById('segAverages').innerHTML = segs.map(s=>{
+    const arr = data.filter(m=>m.segment===s);
+    if (!arr.length) return '';
+    const avg = Math.round(arr.reduce((a,m)=>a+m.score,0)/arr.length);
+    const color = s==='Enterprise'?'var(--purple)':'var(--yellow)';
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+        <span style="font-size:12px;color:${color}">${s} (${arr.length})</span>
+        <span style="font-family:'DM Mono',monospace;font-size:13px;color:${scoreColor(avg)}">${avg}</span>
+      </div>
+      <div class="seg-avg-bar"><div class="seg-avg-fill" style="width:${avg}%;background:${scoreColor(avg)}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderBarChart(data) {
+  document.getElementById('mainBarChart').innerHTML = data.map(m=>`
+    <div class="bar-row" onclick="openBreakdown(${m.id})">
+      <div class="bar-name">${m.name}</div>
+      <span class="seg-badge seg-${m.segment.toLowerCase()}">${m.segment}</span>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${m.score}%;background:${scoreColor(m.score)}"></div>
+      </div>
+      <span class="esc-badge ${escClass(m.escalation)}">${escLabel(m.escalation)}</span>
+      <div class="bar-score" style="color:${scoreColor(m.score)}">${m.score}</div>
+      <button class="view-btn" title="View breakdown">→</button>
+    </div>`).join('');
+}
+
+function renderEscPanel() {
+  const esc = medspas.filter(m=>m.escalation!=='none').sort((a,b)=>{
+    const o={churn:0,multi:1,one:2};return o[a.escalation]-o[b.escalation];
+  });
+  const riskCls = {churn:'risk-high',multi:'risk-med',one:'risk-low'};
+  document.getElementById('escalationPanel').innerHTML = esc.length
+    ? esc.map(m=>`
+      <div class="risk-item ${riskCls[m.escalation]}" style="cursor:pointer" onclick="openBreakdown(${m.id})">
+        <div class="risk-name">${m.name}</div>
+        <div class="risk-detail">${escLabel(m.escalation).replace('⬤ ','')} · Score <span style="font-family:'DM Mono',monospace;color:${scoreColor(m.score)}">${m.score}</span> · ${m.segment}</div>
+        ${m.escalationNote ? `<div style="font-size:10px;color:var(--text-muted);margin-top:3px">${m.escalationNote}</div>` : ''}
+      </div>`).join('')
+    : '<div style="color:var(--text-muted);font-size:12px">No active escalations.</div>';
+}
+
+function renderObservations() {
+  const ent = medspas.filter(m=>m.segment==='Enterprise');
+  const gld = medspas.filter(m=>m.segment==='Gold');
+  const avgE = Math.round(ent.reduce((s,m)=>s+m.score,0)/ent.length);
+  const avgG = Math.round(gld.reduce((s,m)=>s+m.score,0)/gld.length);
+  const noNps = medspas.filter(m=>m.npsRaw===null).length;
+  const churnRisks = medspas.filter(m=>m.escalation==='churn');
+  const obs = [
+    `Gold (avg ${avgG}) is outperforming Enterprise (avg ${avgE}). Several Enterprise medspas have very thin data coverage, artificially suppressing scores.`,
+    `${noNps} of ${medspas.length} medspas are missing a self-reported NPS — the single highest-weighted factor in the model.`,
+    churnRisks.length ? `<strong style="color:var(--red)">Urgent:</strong> ${churnRisks.map(m=>m.name).join(', ')} ${churnRisks.length===1?'has':'have'} an open churn-risk escalation.` : 'No open churn-risk escalations.',
+    `Product adoption (FDS, Payroll, Bookkeeping, Supplies) is significantly higher among Gold medspas and correlates with higher scores — driving expansion in Enterprise should be a priority.`,
+  ];
+  document.getElementById('observations').innerHTML = obs.map(o=>`<div class="observation">${o}</div>`).join('');
+}
+
+function filterView(seg, el) {
+  currentFilter = seg;
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  const d = getFiltered();
+  renderBarChart(d);
+  renderDist(d);
+  renderEscBreakdown(d);
+  renderSegAverages(d);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// BREAKDOWN TAB
+// ═══════════════════════════════════════════════════════════════════════════════
+
+let activeMedspaId = null;
+
+function renderSidebar(data) {
+  const enterprise = data.filter(m=>m.segment==='Enterprise');
+  const gold = data.filter(m=>m.segment==='Gold');
+  let html = '';
+
+  ['Enterprise','Gold'].forEach(seg => {
+    const arr = seg==='Enterprise'?enterprise:gold;
+    if (!arr.length) return;
+    html += `<div class="sidebar-group-label">${seg}</div>`;
+    arr.forEach(m => {
+      html += `
+        <div class="sidebar-item ${activeMedspaId===m.id?'active':''}" id="si-${m.id}" onclick="selectMedspa(${m.id})">
+          <div style="width:6px;height:6px;border-radius:50%;background:${scoreColor(m.score)};flex-shrink:0"></div>
+          <div class="sidebar-item-name">${m.name}</div>
+          <div class="sidebar-bar"><div class="sidebar-bar-fill" style="width:${m.score}%;background:${scoreColor(m.score)}"></div></div>
+          <div class="sidebar-score" style="color:${scoreColor(m.score)}">${m.score}</div>
+        </div>`;
+    });
+  });
+  document.getElementById('sidebarList').innerHTML = html;
+}
+
+function filterSidebar(q) {
+  const filtered = q
+    ? medspas.filter(m=>m.name.toLowerCase().includes(q.toLowerCase()))
+    : medspas;
+  renderSidebar(filtered);
+  if (activeMedspaId) {
+    const el = document.getElementById(`si-${activeMedspaId}`);
+    if (el) el.classList.add('active');
+  }
+}
+
+function selectMedspa(id) {
+  activeMedspaId = id;
+  document.querySelectorAll('.sidebar-item').forEach(el=>el.classList.remove('active'));
+  const el = document.getElementById(`si-${id}`);
+  if (el) { el.classList.add('active'); el.scrollIntoView({block:'nearest'}); }
+  renderDetail(id);
+}
+
+function renderDetail(id) {
+  const m = medspas.find(x=>x.id===id);
+  if (!m) return;
+  const tier = tierLabel(m.score);
+  const escColor = {churn:'var(--red)',multi:'var(--orange)',one:'var(--yellow)',none:'var(--text-muted)'}[m.escalation];
+
+  // Group factors
+  const groups = [
+    {
+      title: 'Customer Sentiment',
+      keys: ['nps','npsInput','escalation','onboarding','migration','launch']
+    },
+    {
+      title: 'Product Adoption',
+      keys: ['fds','payroll','bookkeeping','moxieSuite','supplies','mktServices']
+    },
+    {
+      title: 'Business Health',
+      keys: ['revenue','metGoal','pricing','psmVisit']
+    }
+  ];
+
+  // Waterfall
+  const wfItems = Object.entries(m.factors)
+    .filter(([,f])=>f.impact!==0)
+    .sort((a,b)=>b[1].impact-a[1].impact);
+
+  const maxWf = Math.max(...wfItems.map(([,f])=>Math.abs(f.impact)),1);
+
+  let html = `
+    <div class="detail-header">
+      <div>
+        <div class="detail-name">${m.name}</div>
+        <div class="detail-meta">
+          <span class="meta-chip">${m.segment}</span>
+          ${m.psm ? `<span class="meta-chip">PSM: ${m.psm}</span>` : ''}
+          <span class="meta-chip">ID ${m.id}</span>
+          <span class="esc-badge ${escClass(m.escalation)}" style="font-size:10px;padding:3px 8px;">${escLabel(m.escalation)}</span>
+        </div>
+      </div>
+      <div class="score-ring-wrap">
+        <div class="score-big" style="color:${scoreColor(m.score)}">${m.score}</div>
+        <div class="score-label">Health Score</div>
+        <div class="score-tier ${tier.cls}">${tier.label}</div>
+      </div>
+    </div>
+
+    <div class="narrative-box">
+      ${m.notes}
+    </div>
+  `;
+
+  // Waterfall
+  html += `
+    <div class="waterfall">
+      <div class="waterfall-title">Score Contribution by Factor</div>
+      ${wfItems.map(([key,f])=>{
+        const pct = Math.abs(f.impact)/maxWf*100;
+        const color = f.impact>0?'var(--green)':f.impact<0?'var(--red)':'var(--border)';
+        const label = key.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase());
+        return `
+          <div class="waterfall-row">
+            <div class="wf-label">${label}</div>
+            <div class="wf-bar-wrap">
+              <div class="wf-bar" style="width:${pct}%;background:${color};float:${f.impact<0?'right':'left'}"></div>
+            </div>
+            <div class="wf-val" style="color:${color}">${impactStr(f.impact)}</div>
+          </div>`;
+      }).join('')}
+    </div>
+  `;
+
+  // Factor groups
+  groups.forEach(group => {
+    html += `<div class="factor-section">`;
+    html += `<div class="factor-section-title">${group.title}</div>`;
+    html += `<div class="factors-grid">`;
+    group.keys.forEach(key => {
+      const f = m.factors[key];
+      if (!f) return;
+      const statusCls = {positive:'fc-positive',warning:'fc-warning',negative:'fc-negative',neutral:'fc-neutral',missing:'fc-missing'}[f.status];
+      const impactColor = f.impact>0?'impact-pos':f.impact<0?'impact-neg':'impact-neutral';
+      const label = key.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase());
+      const icon = f.status==='positive'?'↑':f.status==='negative'?'↓':f.status==='warning'?'~':f.status==='missing'?'○':'–';
+      const iconColor = f.status==='positive'?'var(--green)':f.status==='negative'?'var(--red)':f.status==='warning'?'var(--yellow)':'var(--text-muted)';
+      html += `
+        <div class="factor-card ${statusCls}">
+          <div class="factor-card-name">${label}</div>
+          <div class="factor-card-value">
+            <span style="color:${iconColor};font-size:14px">${icon}</span>
+            <span>${f.val}</span>
+          </div>
+          <div class="factor-card-impact ${impactColor}">Impact: ${impactStr(f.impact)}</div>
+          <div class="factor-card-note">${f.note}</div>
+        </div>`;
+    });
+    html += `</div></div>`;
+  });
+
+  document.getElementById('detailPanel').innerHTML = html;
+}
+
+function openBreakdown(id) {
+  switchTab('breakdown', document.querySelectorAll('.tab')[1]);
+  setTimeout(()=>selectMedspa(id), 50);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if (name==='breakdown' && !activeMedspaId) {
+    renderSidebar(medspas);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════════════════
+
+renderOverview();
+renderSidebar(medspas);
+</script>
+</body>
+</html>
